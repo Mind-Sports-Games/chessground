@@ -23,6 +23,7 @@ import {
 import { queen, knight } from './premove';
 import predrop from './predrop';
 import { blackSeatOnBoard, isOffered, penteCaptures, removeOffered, seatOf } from './variants/fiveinarow/stones';
+import { sow as mangalaSow } from './variants/mangala/sow';
 import * as cg from './types';
 import * as T from './transformations';
 
@@ -203,13 +204,25 @@ function updatePocketPieces(
   state.pocketPieces = newPocketPieces;
 }
 
+// a mancala sowing can go all the way round and end in the pit it started from
+const sowsRoundToItsOwnPit = (variant: cg.Variant): boolean =>
+  variant === 'togyzkumalak' || variant === 'bestemshe' || variant === 'mangala';
+
+// a mangala move and lift are both a sowing; a lift is one that ends in the player's own store
+function applyMangalaSowing(state: HeadlessState, orig: cg.Key): void {
+  const sowing = mangalaSow(state.pieces, state.storePieces, orig);
+  if (!sowing) return;
+  setPieces(state, sowing.pieces);
+  state.storePieces = sowing.storePieces;
+}
+
 /**
  * called when a piece is moved from orig to dest
  * @returns: false if the move is invalid, true if the move is valid but no capture happened, or the captured piece if a capture happened
  */
 export function baseMove(state: HeadlessState, orig: cg.Key, dest: cg.Key): cg.Piece | boolean {
   const origPiece = state.pieces.get(orig);
-  if ((orig === dest && state.variant !== 'togyzkumalak' && state.variant !== 'bestemshe') || !origPiece) return false;
+  if ((orig === dest && !sowsRoundToItsOwnPit(state.variant)) || !origPiece) return false;
   const captured = isCapture(state.variant, state.pieces, orig, dest);
   if (dest === state.selected) unselect(state);
   callUserFunction(state.events.move, orig, dest, captured);
@@ -224,6 +237,9 @@ export function baseMove(state: HeadlessState, orig: cg.Key, dest: cg.Key): cg.P
       break;
     case 'oware':
       setPieces(state, owareUpdatePiecesFromMove(state.dimensions, state.pieces, orig, dest));
+      break;
+    case 'mangala':
+      applyMangalaSowing(state, orig);
       break;
     case 'nackgammon':
     case 'hyper':
@@ -283,6 +299,8 @@ function isCapture(variant: cg.Variant, pieces: cg.Pieces, orig: cg.Key, dest: c
         ? capturedTogyPiece
         : undefined;
     }
+    case 'mangala':
+      return mangalaSow(pieces, [], orig)?.captured ? origPiece : undefined;
     case 'oware': {
       const countDest = destPiece && Number(destPiece.role.split('-')[0].substring(1));
       const countOrig = origPiece && Number(origPiece.role.split('-')[0].substring(1));
@@ -362,6 +380,8 @@ export function baseLift(state: HeadlessState, dest: cg.Key): boolean {
           playerIndex: piece.playerIndex,
         });
       }
+    } else if (state.variant === 'mangala') {
+      applyMangalaSowing(state, dest);
     } else {
       state.pieces.delete(dest);
     }
@@ -551,7 +571,7 @@ function isMovable(state: HeadlessState, orig: cg.Key): boolean {
 
 export function canMove(state: HeadlessState, orig: cg.Key, dest: cg.Key): boolean {
   return (
-    (orig !== dest || state.variant === 'togyzkumalak' || state.variant === 'bestemshe') &&
+    (orig !== dest || sowsRoundToItsOwnPit(state.variant)) &&
     isMovable(state, orig) &&
     (state.movable.free || !!state.movable.dests?.get(orig)?.includes(dest))
   );

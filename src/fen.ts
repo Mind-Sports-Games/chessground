@@ -6,8 +6,16 @@ import { read as dameoRead } from './variants/dameo/fen';
 import { assignOwners, blackSeatFromFen, isOffered } from './variants/fiveinarow/stones';
 
 export const initial: cg.FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
-const commaFenVariants: cg.Variant[] = ['oware', 'togyzkumalak', 'bestemshe', 'backgammon', 'hyper', 'nackgammon'];
-const mancalaFenVariants: cg.Variant[] = ['oware', 'togyzkumalak', 'bestemshe'];
+const commaFenVariants: cg.Variant[] = [
+  'oware',
+  'togyzkumalak',
+  'bestemshe',
+  'mangala',
+  'backgammon',
+  'hyper',
+  'nackgammon',
+];
+const mancalaFenVariants: cg.Variant[] = ['oware', 'togyzkumalak', 'bestemshe', 'mangala'];
 
 export function roles(letter: string) {
   return (letter.replace('+', 'p') + '-piece') as cg.Role;
