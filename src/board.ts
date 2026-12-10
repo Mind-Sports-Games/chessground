@@ -300,6 +300,7 @@ function isCapture(variant: cg.Variant, pieces: cg.Pieces, orig: cg.Key, dest: c
         : undefined;
     }
     case 'mangala':
+      // a sowing can capture two pits, neither of which need be dest, so the sown piece only marks that a capture happened
       return mangalaSow(pieces, [], orig)?.captured ? origPiece : undefined;
     case 'oware': {
       const countDest = destPiece && Number(destPiece.role.split('-')[0].substring(1));
