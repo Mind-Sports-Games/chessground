@@ -121,7 +121,7 @@ export function renderWrap(element: HTMLElement, s: HeadlessState, relative: boo
         renderCoords(ranks19.slice(0, s.dimensions.height).reverse(), 'ranks' + orientClass),
       );
       coordinatesContainer.appendChild(renderCoords(files.slice(0, s.dimensions.width), 'files' + orientClass));
-    } else if (s.variant === 'oware') {
+    } else if (s.variant === 'oware' || s.variant === 'mangala') {
       if (s.orientation === 'p1') {
         coordinatesContainer.appendChild(
           renderCoords(
