@@ -5,6 +5,7 @@ import { AnimCurrent, AnimVectors, AnimVector, AnimFadings } from './anim';
 import { DragCurrent } from './drag';
 import * as cg from './types';
 import * as T from './transformations';
+import { stonesOf } from './variants/mangala/sow';
 
 export type PieceName = string; // `$playerIndex $role`
 export type SquareClasses = Map<cg.Key, string>;
@@ -200,6 +201,7 @@ export function render(s: State): void {
       pieceNode = createEl('piece', 'store ' + pieceName) as cg.PieceNode;
 
     pieceNode.cgPiece = pieceName;
+    pieceNode.dataset.count = String(stonesOf(p));
     pieceNode.cgKey = 'a1';
 
     boardEl.appendChild(pieceNode);

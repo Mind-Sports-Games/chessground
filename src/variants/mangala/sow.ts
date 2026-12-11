@@ -21,7 +21,8 @@ const owner = (pit: cg.Key): cg.PlayerIndex => (pit[1] === '1' ? 'p1' : 'p2');
 
 const oppositePit = (pit: cg.Key): cg.Key => `${pit[0]}${pit[1] === '1' ? '2' : '1'}` as cg.Key;
 
-const stonesOf = (piece: cg.Piece | undefined): number => (piece ? Number(piece.role.split('-')[0].substring(1)) : 0);
+export const stonesOf = (piece: cg.Piece | undefined): number =>
+  piece ? Number(piece.role.split('-')[0].substring(1)) : 0;
 
 const stonesIn = (pieces: cg.Pieces, pit: cg.Key): number => stonesOf(pieces.get(pit));
 
