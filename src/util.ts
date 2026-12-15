@@ -810,6 +810,7 @@ export const generateCoordinatesClass = (variant: cg.Variant, coords: cg.Coords)
     'minixiangqi',
     'minishogi',
     'oware',
+    'mangala',
     'octagonflipello',
     ...cg.goVariants,
   ];

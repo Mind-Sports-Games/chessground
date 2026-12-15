@@ -121,6 +121,11 @@ export function renderWrap(element: HTMLElement, s: HeadlessState, relative: boo
         renderCoords(ranks19.slice(0, s.dimensions.height).reverse(), 'ranks' + orientClass),
       );
       coordinatesContainer.appendChild(renderCoords(files.slice(0, s.dimensions.width), 'files' + orientClass));
+    } else if (s.variant === 'mangala') {
+      const pitNumbers = ranks.slice(0, s.dimensions.width);
+      const ordered = s.orientation === 'p1' ? pitNumbers : pitNumbers.reverse();
+      coordinatesContainer.appendChild(renderCoords(ordered, 'files' + ' p1'));
+      coordinatesContainer.appendChild(renderCoords(ordered, 'files' + ' p2'));
     } else if (s.variant === 'oware') {
       if (s.orientation === 'p1') {
         coordinatesContainer.appendChild(

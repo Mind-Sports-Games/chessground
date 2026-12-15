@@ -12,6 +12,7 @@ import type { DrawShapePiece, Drawable } from './draw';
 export interface HeadlessState {
   pieces: cg.Pieces;
   pocketPieces: cg.Piece[]; // only currently used for backgammon as pockets are displayed on the board
+  storePieces: cg.Piece[]; // the stones in each player's store, drawn past the ends of the board (mangala)
   orientation: cg.Orientation; // board orientation. p1 | p2 | left | right | p1vflip
   myPlayerIndex: cg.PlayerIndex; // to determine piece is ally or enemy
   startPlayerIndex: cg.PlayerIndex; //starting playerIndex
@@ -206,6 +207,7 @@ export function defaults(): HeadlessState {
   return {
     pieces: fen.read(fen.initial, { width: 8, height: 8 }, 'chess'),
     pocketPieces: fen.readPocket(fen.initial, 'chess'),
+    storePieces: [],
     orientation: 'p1',
     myPlayerIndex: 'p1',
     startPlayerIndex: 'p1',

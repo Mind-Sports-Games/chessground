@@ -425,6 +425,7 @@ export function roleToSvgName(state: State, piece: DrawShapePiece): string {
     case 'grandabalone':
       return (piece.playerIndex === 'p1' ? 'b' : 'w') + piece.role[0].toUpperCase();
     case 'oware':
+    case 'mangala':
     case 'togyzkumalak':
     case 'bestemshe':
       return piece.role[0].split('-')[0].substring(1);

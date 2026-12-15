@@ -5,6 +5,7 @@ import { AnimCurrent, AnimVectors, AnimVector, AnimFadings } from './anim';
 import { DragCurrent } from './drag';
 import * as cg from './types';
 import * as T from './transformations';
+import { stonesOf } from './variants/mangala/sow';
 
 export type PieceName = string; // `$playerIndex $role`
 export type SquareClasses = Map<cg.Key, string>;
@@ -21,6 +22,7 @@ export function render(s: State): void {
     boardEl: HTMLElement = s.dom.elements.board,
     pieces: cg.Pieces = s.pieces,
     pocketPieces: cg.Piece[] = s.pocketPieces,
+    storePieces: cg.Piece[] = s.storePieces,
     curAnim: AnimCurrent | undefined = s.animation.current,
     anims: AnimVectors = curAnim ? curAnim.plan.anims : new Map(),
     fadings: AnimFadings = curAnim ? curAnim.plan.fadings : new Map(),
@@ -46,7 +48,9 @@ export function render(s: State): void {
   el = boardEl.firstChild as cg.PieceNode | cg.SquareNode | undefined;
   while (el) {
     k = el.cgKey;
-    if (isPieceNode(el)) {
+    // store pieces are drawn afresh below, so the old ones are removed rather than kept or reused
+    if (isPieceNode(el) && el.classList.contains('store')) appendValue(movedPieces, 'store', el);
+    else if (isPieceNode(el)) {
       pieceAtKey = pieces.get(k);
       anim = anims.get(k);
       fading = fadings.get(k);
@@ -191,6 +195,18 @@ export function render(s: State): void {
     boardEl.appendChild(pieceNode);
   }
 
+  // walk over all storePieces and set nodes: their place past the end of the board is set by css
+  for (const p of storePieces) {
+    const pieceName = pieceNameOf(p, s.myPlayerIndex, s.orientation, s.variant, 'a1'),
+      pieceNode = createEl('piece', 'store ' + pieceName) as cg.PieceNode;
+
+    pieceNode.cgPiece = pieceName;
+    pieceNode.dataset.count = String(stonesOf(p));
+    pieceNode.cgKey = 'a1';
+
+    boardEl.appendChild(pieceNode);
+  }
+
   // remove any element that remains in the moved sets
   for (const nodes of movedPieces.values()) removeNodes(s, nodes);
   for (const nodes of movedSquares.values()) removeNodes(s, nodes);
@@ -202,7 +218,9 @@ export function updateBounds(s: State): void {
     posToTranslate = s.posToTranslateAbsolute(s.dom.bounds(), s.dimensions, s.variant);
   let el = s.dom.elements.board.firstChild as cg.PieceNode | cg.SquareNode | undefined;
   while (el) {
-    if ((isPieceNode(el) && !el.cgAnimating) || isSquareNode(el)) {
+    // a store piece is not on a square: css places it past the end of the board
+    const isStorePiece = isPieceNode(el) && el.classList.contains('store');
+    if ((isPieceNode(el) && !el.cgAnimating && !isStorePiece) || isSquareNode(el)) {
       translateAbs(el, posToTranslate(s.key2pos(el.cgKey), orientation));
     }
     el = el.nextSibling as cg.PieceNode | cg.SquareNode | undefined;

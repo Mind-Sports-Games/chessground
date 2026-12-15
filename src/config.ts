@@ -2,6 +2,7 @@ import * as cg from './types';
 import { HeadlessState } from './state';
 import { setSelected, setGoScore } from './board';
 import { read as fenRead, readPocket as fenReadPocket } from './fen';
+import { readStores } from './variants/mangala/sow';
 import { DrawShape, DrawBrush } from './draw';
 
 import { configure as configureAbalone } from './variants/abalone/config';
@@ -159,6 +160,7 @@ export function configure(state: HeadlessState, config: Config): void {
     if (state.pieces.get('a0') !== undefined) pieces.set('a0', state.pieces.get('a0')!);
     state.pieces = pieces;
     state.pocketPieces = pocketPieces;
+    state.storePieces = state.variant === 'mangala' ? readStores(config.fen) : [];
     state.drawable.shapes = [];
   }
 
